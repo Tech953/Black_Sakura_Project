@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:engram:voice-render-task:1.0.0",
+  "title": "Private local voice worker request",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "operation",
+    "args"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "operation": {
+      "enum": [
+        "generate",
+        "recheck",
+        "health",
+        "transcribe",
+        "capabilities",
+        "profile_check"
+      ]
+    },
+    "workspace": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Host-resolved local path. Never accept this path directly from a public client."
+    },
+    "model_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "args": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "profile_check"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "required": ["profile_id"],
+            "additionalProperties": false,
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "pattern": "^voice_[a-f0-9]{16}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "generate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "required": [
+              "pid",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pid": {
+                "type": "string",
+                "pattern": "^voice_[a-f0-9]{16}$"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 800
+              },
+              "style": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "rate": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 1.5
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "steps": {
+                "enum": [
+                  16,
+                  32
+                ]
+              },
+              "language": {
+                "enum": [
+                  "en",
+                  "es",
+                  "fr",
+                  "de",
+                  "pt",
+                  "it",
+                  "ru",
+                  "ja",
+                  "ko",
+                  "zh-Hans",
+                  "ar",
+                  "hi"
+                ],
+                "default": "en"
+              },
+              "engine": {
+                "enum": [
+                  "f5",
+                  "espeak"
+                ],
+                "default": "f5"
+              },
+              "language_settings": {
+                "$ref": "#/$defs/language_settings"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "recheck"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "required": [
+              "gid"
+            ],
+            "properties": {
+              "gid": {
+                "type": "string",
+                "pattern": "^gen_[a-f0-9]{16}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "health"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "capabilities"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "maxProperties": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "transcribe"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "args": {
+            "type": "object",
+            "required": ["audio_base64"],
+            "additionalProperties": false,
+            "properties": {
+              "audio_base64": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1333336
+              },
+              "language": {
+                "enum": [
+                  "auto", "en", "es", "fr", "de", "pt", "it", "ru", "ja", "ko", "zh-Hans", "ar", "hi"
+                ],
+                "default": "auto"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "language_settings": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "interface_language": {
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "pt",
+            "it",
+            "ru",
+            "ja",
+            "ko",
+            "zh-Hans",
+            "ar",
+            "hi"
+          ]
+        },
+        "reply_language": {
+          "enum": [
+            "auto",
+            "en",
+            "es",
+            "fr",
+            "de",
+            "pt",
+            "it",
+            "ru",
+            "ja",
+            "ko",
+            "zh-Hans",
+            "ar",
+            "hi"
+          ]
+        },
+        "transcription_language": {
+          "enum": [
+            "auto",
+            "en",
+            "es",
+            "fr",
+            "de",
+            "pt",
+            "it",
+            "ru",
+            "ja",
+            "ko",
+            "zh-Hans",
+            "ar",
+            "hi"
+          ]
+        },
+        "synthesis_language": {
+          "enum": [
+            "en",
+            "es",
+            "fr",
+            "de",
+            "pt",
+            "it",
+            "ru",
+            "ja",
+            "ko",
+            "zh-Hans",
+            "ar",
+            "hi"
+          ]
+        },
+        "speech_engine": {
+          "enum": [
+            "f5",
+            "espeak"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
