@@ -1,0 +1,98 @@
+# Review-only validation for the isolated Task #902 binding patch.
+# Place at .github/workflows/task902-binding-validation.yml after Muse audit.
+# This workflow never deploys, signs, publishes, or uses a production database.
+name: Task 902 binding validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'artifacts/api-server/src/lib/task902-binding-policy.ts'
+      - 'artifacts/api-server/src/routes/task902-voice-bindings*'
+      - 'artifacts/api-server/src/routes/index.ts'
+      - 'lib/db/drizzle/0020_task902_voice_bindings.sql'
+      - 'lib/db/drizzle/meta/0020_snapshot.json'
+      - 'lib/db/drizzle/meta/_journal.json'
+      - 'lib/db/src/schema/engram-voice-bindings.ts'
+      - 'lib/db/src/schema/engrams.ts'
+      - 'lib/db/src/schema/index.ts'
+      - '.github/workflows/task902-binding-validation.yml'
+permissions:
+  contents: read
+jobs:
+  binding-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BASELINE: 779a8021554088b54dd18266f740664972e724f9
+      API_TEST_NO_CLOUD_PROVIDER: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact patch scope and source hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          python3 - <<'PY'
+          import os, subprocess, hashlib
+          from pathlib import Path
+          allowed = {
+              'artifacts/api-server/src/lib/task902-binding-policy.ts',
+              'artifacts/api-server/src/routes/task902-voice-bindings.db.test.ts',
+              'artifacts/api-server/src/routes/task902-voice-bindings.ts',
+              'artifacts/api-server/src/routes/index.ts',
+              'lib/db/drizzle/0020_task902_voice_bindings.sql',
+              'lib/db/drizzle/meta/0020_snapshot.json',
+              'lib/db/drizzle/meta/_journal.json',
+              'lib/db/src/schema/engram-voice-bindings.ts',
+              'lib/db/src/schema/engrams.ts',
+              'lib/db/src/schema/index.ts',
+              '.github/workflows/task902-binding-validation.yml',
+          }
+          base = os.environ['BASELINE']
+          raw = subprocess.check_output(['git','diff','--name-only','--no-renames','-z',base,'HEAD'])
+          paths = {p.decode() for p in raw.split(b'\0') if p}
+          if paths != allowed:
+              raise SystemExit(f'STOP: unexpected changes: {sorted(paths-allowed)}; missing: {sorted(allowed-paths)}')
+          for p in sorted(allowed):
+              f = Path(p)
+              if not f.is_file() or f.is_symlink():
+                  raise SystemExit(f'STOP: missing or symlinked: {p}')
+          profile = Path('voice-profiles/Rebecca_Final_Audited_Voice_Profile.json')
+          assert profile.is_file() and not profile.is_symlink()
+          assert hashlib.sha256(profile.read_bytes()).hexdigest() == '8578d43205553dc022c8784edaef52cbf6f527d6111aeb52e93feff518c20a29'
+          print('Exact isolated-patch allowlist and profile hash passed; no other tracked paths differ.')
+          PY
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Test actual PGlite migration and HTTP route fixtures
+        run: pnpm --filter @workspace/api-server exec vitest run src/routes/task902-voice-bindings.db.test.ts
+      - name: Typecheck workspace libraries and API
+        run: |
+          pnpm run typecheck:libs
+          pnpm --filter @workspace/api-server run typecheck
+      - name: Detect additional Drizzle migration drift
+        env:
+          # Local dummy configuration is required for schema generation only.
+          # The generate command does not connect to a database.
+          DATABASE_URL: postgresql://unused@127.0.0.1:1/unused
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm --filter @workspace/db run generate
+          git diff --exit-code -- lib/db/drizzle
+          test -z "$(git status --porcelain --untracked-files=all -- lib/db/drizzle)"
+      - name: Remaining manual release gates
+        run: |
+          echo 'Muse audit, actual PostgreSQL migration/rollback plan and authenticated Rebecca #580 binding read-back remain required.'
+          echo 'This workflow cannot certify local speech inference or live-call production readiness.'
