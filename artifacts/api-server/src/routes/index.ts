@@ -12,6 +12,7 @@ import expressionsRouter from "./expressions";
 import statsRouter from "./stats";
 import openaiRouter from "./openai";
 import engramsRouter from "./engrams";
+import task902VoiceBindingsRouter from "./task902-voice-bindings";
 import engramWorldModelRouter from "./engram-world-model";
 import hubRouter from "./hub";
 import messagesRouter from "./messages";
@@ -31,6 +32,9 @@ router.use(healthRouter);
 // These endpoints contain no account data and are intentionally public so
 // installers can be discovered before a user signs in.
 router.use(downloadRouter);
+
+// Task #902 uses verified Clerk auth without account/seed bootstrap.
+router.use(task902VoiceBindingsRouter);
 
 // Every remaining HTTP, SSE, and offline-sync endpoint derives its account
 // identity exclusively from Clerk. Route handlers must scope reads/writes by
