@@ -135,6 +135,7 @@ export const engramsTable = pgTable("engrams", {
 }, (table) => [
   index("engrams_owner_idx").on(table.ownerId),
   uniqueIndex("engrams_owner_slug_unique").on(table.ownerId, table.slug),
+  uniqueIndex("engrams_id_owner_unique").on(table.id, table.ownerId),
 ]);
 
 export const insertEngramSchema = createInsertSchema(engramsTable).omit({
