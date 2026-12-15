@@ -32,13 +32,22 @@ function send(url: string, method: string, owner: string | null = OWNER, body?: 
 }
 const upload = (owner: string | null = OWNER, bytes = source) => send(importPath, "POST", owner, bytes, "import");
 const bind = (owner: string | null = OWNER, body: unknown = confirm, id = TARGET_ID) => send(`/engrams/${id}/voice-binding`, "PUT", owner, body, "bind");
+async function readResponseObject(response: Response): Promise<Record<string, unknown>> {
+  const value: unknown = await response.json();
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Expected a JSON response object");
+  }
+  return value as Record<string, unknown>;
+}
 async function empty() { expect(await db.select().from(bindings)).toEqual([]); expect(await db.select().from(imports)).toEqual([]); }
 
 beforeAll(async () => {
   await ensureDatabaseReady({ seed: false });
   const app = express(); app.use(express.json({ limit: "2mb" }));
   app.use("/api", createTask902Router((req, _res, next) => { req.userId = req.get("x-test-owner"); next(); }));
-  await new Promise<void>(resolve => { server = app.listen(0, "127.0.0.1", resolve); });
+  await new Promise<void>((resolve, reject) => {
+    server = app.listen(0, "127.0.0.1", error => error ? reject(error) : resolve());
+  });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 }, 60_000);
 afterAll(async () => { if (server) await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); await closeDb(); });
@@ -52,11 +61,11 @@ beforeEach(async () => {
 describe("Task #902 owner-scoped HTTP routes + actual migrated PGlite database", () => {
   it("imports only metadata, binds once, reads back and preserves all engram rows", async () => {
     const before = await db.select().from(engramsTable).orderBy(engramsTable.id);
-    expect((await (await send(binding, "GET")).json()).binding).toBeNull();
+    expect((await readResponseObject(await send(binding, "GET"))).binding).toBeNull();
     expect((await upload()).status).toBe(200);
     expect(await db.select().from(bindings)).toEqual([]);
     const response = await bind(); expect(response.status).toBe(200);
-    const first = await response.json(); expect(first.binding).toMatchObject({ ...PROFILE, engramId: 580 }); expect(first.speechReady).toBe(false);
+    const first = await readResponseObject(response); expect(first.binding).toMatchObject({ ...PROFILE, engramId: 580 }); expect(first.speechReady).toBe(false);
     expect((await upload()).status).toBe(200);
     expect(await (await bind()).json()).toEqual(first);
     expect(await (await send(binding, "GET")).json()).toEqual(first);
