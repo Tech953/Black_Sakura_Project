@@ -4,9 +4,26 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { eq } from "drizzle-orm";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { fileURLToPath } from "node:url";
 
-vi.hoisted(() => { process.env.ENGRAM_DB_DRIVER = "pglite"; delete process.env.PGLITE_DATA_DIR; });
-import { closeDb, db, ensureDatabaseReady, accountsTable, engramsTable, engramVoiceBindingsTable as bindings, engramVoiceProfileImportsTable as imports } from "@workspace/db";
+const { usePostgres } = vi.hoisted(() => {
+  delete process.env.PGLITE_DATA_DIR;
+  const port = process.env.TASK902_PG_PORT;
+  if (port === undefined) {
+    process.env.ENGRAM_DB_DRIVER = "pglite";
+    return { usePostgres: false };
+  }
+  // Explicit CI-only switch. Never consume an existing DATABASE_URL.
+  if (process.env.GITHUB_ACTIONS !== "true" || !/^[0-9]+$/.test(port) ||
+      Number(port) < 1 || Number(port) > 65535) {
+    throw new Error("Task #902 PostgreSQL fixture requires an isolated GitHub Actions service");
+  }
+  process.env.ENGRAM_DB_DRIVER = "node-postgres";
+  process.env.DATABASE_URL = `postgresql://task902_ci@127.0.0.1:${port}/task902_ci`;
+  return { usePostgres: true };
+});
+import { closeDb, db, pool, ensureDatabaseReady, accountsTable, engramsTable, engramVoiceBindingsTable as bindings, engramVoiceProfileImportsTable as imports } from "@workspace/db";
 import { createTask902Router } from "./task902-voice-bindings";
 import { PROFILE, TARGET_ID, SYSTEM_OWNER } from "../lib/task902-binding-policy";
 
@@ -42,7 +59,22 @@ async function readResponseObject(response: Response): Promise<Record<string, un
 async function empty() { expect(await db.select().from(bindings)).toEqual([]); expect(await db.select().from(imports)).toEqual([]); }
 
 beforeAll(async () => {
-  await ensureDatabaseReady({ seed: false });
+  if (usePostgres) {
+    if (!pool) throw new Error("Expected PostgreSQL connection pool");
+    // Refuse to migrate or delete fixtures unless connected to the empty,
+    // disposable CI database with the dedicated CI-only role.
+    const { rows } = await pool.query(
+      "SELECT current_database() AS db, current_user AS role, " +
+      "(SELECT count(*)::int FROM information_schema.tables WHERE table_schema IN ('public', 'drizzle')) AS tables",
+    );
+    if (rows.length !== 1 || rows[0]?.db !== "task902_ci" ||
+        rows[0]?.role !== "task902_ci" || rows[0]?.tables !== 0) {
+      throw new Error("Refusing to touch a nonempty or unexpected PostgreSQL database");
+    }
+    await migrate(db, { migrationsFolder: fileURLToPath(new URL("../../../../lib/db/drizzle", import.meta.url)) });
+  } else {
+    await ensureDatabaseReady({ seed: false });
+  }
   const app = express(); app.use(express.json({ limit: "2mb" }));
   app.use("/api", createTask902Router((req, _res, next) => { req.userId = req.get("x-test-owner"); next(); }));
   await new Promise<void>((resolve, reject) => {
@@ -58,7 +90,7 @@ beforeEach(async () => {
   await fixture(582, OWNER, { slug: "protected-archive-fixture", name: "Rebecca (archive fixture)", isArchival: true });
 });
 
-describe("Task #902 owner-scoped HTTP routes + actual migrated PGlite database", () => {
+describe(`Task #902 owner-scoped HTTP routes + actual migrated ${usePostgres ? "PostgreSQL" : "PGlite"} database`, () => {
   it("imports only metadata, binds once, reads back and preserves all engram rows", async () => {
     const before = await db.select().from(engramsTable).orderBy(engramsTable.id);
     expect((await readResponseObject(await send(binding, "GET"))).binding).toBeNull();

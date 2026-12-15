@@ -22,6 +22,21 @@ jobs:
   binding-validation:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    services:
+      # Disposable service; no repository or production database credentials.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: task902_ci
+          POSTGRES_DB: task902_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U task902_ci -d task902_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
     env:
       BASELINE: 779a8021554088b54dd18266f740664972e724f9
       API_TEST_NO_CLOUD_PROVIDER: '1'
@@ -77,6 +92,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Test actual PGlite migration and HTTP route fixtures
         run: pnpm --filter @workspace/api-server exec vitest run src/routes/task902-voice-bindings.db.test.ts
+      - name: Test actual PostgreSQL migration and HTTP route fixtures
+        env:
+          TASK902_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: pnpm --filter @workspace/api-server exec vitest run src/routes/task902-voice-bindings.db.test.ts
       - name: Typecheck workspace libraries and API
         run: |
           pnpm run typecheck:libs
@@ -94,5 +113,5 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- lib/db/drizzle)"
       - name: Remaining manual release gates
         run: |
-          echo 'Muse audit, actual PostgreSQL migration/rollback plan and authenticated Rebecca #580 binding read-back remain required.'
+          echo 'Muse audit, target deployment migration/rollback plan and authenticated Rebecca #580 binding read-back remain required.'
           echo 'This workflow cannot certify local speech inference or live-call production readiness.'
