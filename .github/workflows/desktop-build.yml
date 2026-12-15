@@ -969,6 +969,17 @@ jobs:
       - name: Run desktop fixture cache tests
         run: pnpm --filter @workspace/desktop run test
 
+      - name: Provision offline media test tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -version
+          ffprobe -version
+
       - name: Run API suite with configured provider environment
         env:
           ENGRAM_DB_DRIVER: pglite
