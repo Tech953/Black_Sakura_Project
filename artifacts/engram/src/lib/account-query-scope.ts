@@ -4,8 +4,7 @@ import { useAuth } from "@clerk/react";
 export const browserTestMode =
   import.meta.env.DEV && import.meta.env.VITE_BROWSER_TEST === "true";
 
-const initialBrowserTestUserId = "browser-test-user";
-let browserTestUserId = initialBrowserTestUserId;
+let browserTestUserId = browserTestMode ? "browser-test-user" : "";
 const listeners = new Set<() => void>();
 
 declare global {
