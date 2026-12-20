@@ -214,7 +214,7 @@ describe("desktop release workflow concurrency", () => {
     const prepareJob = getJobSection("prepare-draft");
 
     expect(validationJob).toContain(
-      "go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7",
+      "go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.9",
     );
     expect(validationJob).toContain(
       'actionlint" .github/workflows/desktop-build.yml',
@@ -239,6 +239,14 @@ describe("desktop release workflow concurrency", () => {
     expect(pullRequestTriggers).toContain(
       '".github/workflows/desktop-build.yml"',
     );
+  });
+
+  it("pairs each macOS runner with its intended CPU in both matrices", () => {
+    for (const jobName of ["build", "llama-runtime-contract"]) {
+      const job = getJobSection(jobName);
+      expect(job).toMatch(/- os: macos-15\s+platform: (?:mac|darwin)\s+arch: arm64\b/);
+      expect(job).toMatch(/- os: macos-15-intel\s+platform: (?:mac|darwin)\s+arch: x64\b/);
+    }
   });
 
   it("keeps release links aligned for staging and fork builds", () => {
