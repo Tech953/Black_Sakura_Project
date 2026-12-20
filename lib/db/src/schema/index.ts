@@ -24,3 +24,4 @@ export * from "./conversations";
 export * from "./messages";
 export * from "./mobile-offline-sync";
 export * from "./mobile-push-tokens";
+export * from "./engram-voice-bindings";
