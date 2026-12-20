@@ -32,7 +32,7 @@ const expectedStatuses = [
 const profileDir = await mkdtemp(join(tmpdir(), "engram-analytics-profile-"));
 
 const chrome = spawn(
-  "/repl/tools/bin/chromium",
+  process.env.CHROMIUM_PATH ?? "/repl/tools/bin/chromium",
   [
     "--headless=new",
     "--no-sandbox",

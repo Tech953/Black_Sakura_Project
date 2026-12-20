@@ -27,7 +27,7 @@ const profileDir = await mkdtemp(join(tmpdir(), "engram-simulations-profile-"));
 let disposableClerk;
 
 const chrome = spawn(
-  "/repl/tools/bin/chromium",
+  process.env.CHROMIUM_PATH ?? "/repl/tools/bin/chromium",
   [
     "--headless=new",
     "--no-sandbox",

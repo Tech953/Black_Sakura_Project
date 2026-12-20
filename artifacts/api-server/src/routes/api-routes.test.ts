@@ -2096,6 +2096,16 @@ describe("live engram state", () => {
       ],
     });
 
+    // Timestamps can contain e.g. "50.243Z". Only compare numeric telemetry.
+    function driveReadings(states: Awaited<ReturnType<typeof loadStates>>) {
+      return states.flatMap(({ topCharge, drives }) => [
+        topCharge,
+        ...drives.flatMap(({ pressure, charge, weight }) => [
+          pressure, charge, weight,
+        ]),
+      ]);
+    }
+
     const accountAStates = await loadStatesAs("account-a");
     expect(accountAStates).toHaveLength(1);
     expect(accountAStates[0]).toMatchObject({
@@ -2118,7 +2128,7 @@ describe("live engram state", () => {
       false,
     );
     expect(JSON.stringify(accountAStates)).not.toContain("account-b-only-mood");
-    expect(JSON.stringify(accountAStates)).not.toContain("0.87");
+    expect(driveReadings(accountAStates)).not.toContain(0.87);
     expect(JSON.stringify(accountAStates)).not.toContain(
       ownerBLastTransmissionAt.toISOString(),
     );
@@ -2148,7 +2158,7 @@ describe("live engram state", () => {
       false,
     );
     expect(JSON.stringify(accountBStates)).not.toContain("account-a-only-mood");
-    expect(JSON.stringify(accountBStates)).not.toContain("0.24");
+    expect(driveReadings(accountBStates)).not.toContain(0.24);
     expect(JSON.stringify(accountBStates)).not.toContain(
       ownerALastTransmissionAt.toISOString(),
     );

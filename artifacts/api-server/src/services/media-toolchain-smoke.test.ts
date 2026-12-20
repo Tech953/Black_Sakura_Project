@@ -67,7 +67,9 @@ const fixtures: Fixture[] = [
       "-f",
       "lavfi",
       "-i",
-      "sine=frequency=440:sample_rate=8000:duration=0.025",
+      // Three untagged frames can probe as VVC. Give ffprobe enough MP3 frames
+      // to identify the stream without forcing an input format.
+      "sine=frequency=440:sample_rate=8000:duration=1",
       "-map_metadata",
       "-1",
       "-c:a",
