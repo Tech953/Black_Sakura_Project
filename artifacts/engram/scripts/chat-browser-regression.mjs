@@ -192,6 +192,7 @@ const fixtureScript = String.raw`
     };
   }
   window.__engramChatFixture = {
+    listRequests: 0,
     get nestedButtonWarnings() { return nestedButtonWarnings; },
     get deleteFailureDiagnostics() { return [...deleteFailureDiagnostics]; },
     get openedConversationIds() { return [...openedConversationIds]; },
@@ -333,7 +334,7 @@ const fixtureScript = String.raw`
     };
   };
   window.fetch = async (input, init = {}) => {
-    const url = typeof input === "string" ? input : input.url;
+    const url = input instanceof Request ? input.url : String(input);
     const method = String(init.method ?? (typeof input === "string" ? "GET" : input.method ?? "GET")).toUpperCase();
     if (url.includes("/api/engrams")) {
       return response([
@@ -368,6 +369,7 @@ const fixtureScript = String.raw`
       }
     }
     if (url.includes("/api/openai/conversations") && method === "GET") {
+      window.__engramChatFixture.listRequests++;
       const wantsArchived = new URL(url, window.location.origin).searchParams.get("archived") === "true";
       return response(
         [...conversations.keys()]
@@ -482,7 +484,10 @@ async function waitFor(expression, label, timeout = 10000) {
     await delay(100);
   }
   const state = await devtools.evaluate(`JSON.stringify({
-    url: location.href,
+    path: location.pathname,
+    fixtureInstalled: Boolean(window.__engramChatFixture),
+    listRequests: window.__engramChatFixture?.listRequests,
+    rowCount: document.querySelectorAll('[data-testid="conversation-row"]').length,
     title: document.title,
     body: (document.body?.innerText || "").slice(0, 900),
   })`);
