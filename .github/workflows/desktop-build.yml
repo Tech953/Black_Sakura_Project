@@ -266,11 +266,9 @@ jobs:
           VITE_GITHUB_REPO: ${{ vars.VITE_GITHUB_REPO || github.repository }}
         run: pnpm --filter @workspace/engram run build
 
-      - name: Install Chromium for web validation
+      - name: Prepare browser and export tools for web validation
         if: matrix.platform == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y chromium
+        run: bash artifacts/desktop/scripts/prepare-web-validation.sh
 
       - name: Verify DEV browser fixture is absent from production web bundle
         if: matrix.platform == 'linux'
@@ -1021,10 +1019,8 @@ jobs:
           VITE_GITHUB_REPO: ${{ vars.VITE_GITHUB_REPO || github.repository }}
         run: pnpm --filter @workspace/engram run build
 
-      - name: Install Chromium for web validation
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y chromium
+      - name: Prepare browser and export tools for web validation
+        run: bash artifacts/desktop/scripts/prepare-web-validation.sh
 
       - name: Verify DEV browser fixture is absent from production web bundle
         shell: bash

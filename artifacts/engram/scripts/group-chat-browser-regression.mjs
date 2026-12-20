@@ -10,7 +10,7 @@ const debugPort = Number(process.env.ENGRAM_BROWSER_DEBUG_PORT ?? 9231);
 const profileDir = await mkdtemp(join(tmpdir(), "engram-group-chat-profile-"));
 
 const chrome = spawn(
-  "/repl/tools/bin/chromium",
+  process.env.CHROMIUM_PATH ?? "/repl/tools/bin/chromium",
   [
     "--headless=new",
     "--no-sandbox",
