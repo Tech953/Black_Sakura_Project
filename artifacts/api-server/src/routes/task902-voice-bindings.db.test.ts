@@ -15,6 +15,15 @@ const OWNER = "task902-test-owner", OTHER = "task902-test-other";
 let server: Server, base: string;
 const confirm = { confirm: true, engramId: TARGET_ID, profileId: PROFILE.profileId, profileRevision: PROFILE.profileRevision, sourceSha256: PROFILE.sourceSha256 };
 const binding = "/engrams/580/voice-binding", importPath = "/voice-profiles/task902/import";
+// Wire shape of the router's read-back response (dates arrive as JSON strings).
+type BindingResponse = {
+  engramId: number;
+  profile: typeof PROFILE | null;
+  importedAt: string | null;
+  binding: (typeof PROFILE & { engramId: number; boundAt: string }) | null;
+  speechReady: boolean;
+  speechReadiness: string;
+};
 async function fixture(id: number, ownerId: string, overrides: Partial<typeof engramsTable.$inferInsert> = {}) {
   await db.insert(engramsTable).values({ id, ownerId, slug: "rebecca", name: "Rebecca", title: "Fixture", symbol: "R", origin: "Fixture only",
     voiceProfile: { speechStyle: "original", formatting: "plain", vocabulary: [], sampleLines: [], narrationStyle: "original" },
@@ -38,7 +47,7 @@ beforeAll(async () => {
   await ensureDatabaseReady({ seed: false });
   const app = express(); app.use(express.json({ limit: "2mb" }));
   app.use("/api", createTask902Router((req, _res, next) => { req.userId = req.get("x-test-owner"); next(); }));
-  await new Promise<void>(resolve => { server = app.listen(0, "127.0.0.1", resolve); });
+  await new Promise<void>(resolve => { server = app.listen(0, "127.0.0.1", () => resolve()); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 }, 60_000);
 afterAll(async () => { if (server) await new Promise<void>((resolve, reject) => server.close(e => e ? reject(e) : resolve())); await closeDb(); });
@@ -52,11 +61,11 @@ beforeEach(async () => {
 describe("Task #902 owner-scoped HTTP routes + actual migrated PGlite database", () => {
   it("imports only metadata, binds once, reads back and preserves all engram rows", async () => {
     const before = await db.select().from(engramsTable).orderBy(engramsTable.id);
-    expect((await (await send(binding, "GET")).json()).binding).toBeNull();
+    expect(((await (await send(binding, "GET")).json()) as BindingResponse).binding).toBeNull();
     expect((await upload()).status).toBe(200);
     expect(await db.select().from(bindings)).toEqual([]);
     const response = await bind(); expect(response.status).toBe(200);
-    const first = await response.json(); expect(first.binding).toMatchObject({ ...PROFILE, engramId: 580 }); expect(first.speechReady).toBe(false);
+    const first = await response.json() as BindingResponse; expect(first.binding).toMatchObject({ ...PROFILE, engramId: 580 }); expect(first.speechReady).toBe(false);
     expect((await upload()).status).toBe(200);
     expect(await (await bind()).json()).toEqual(first);
     expect(await (await send(binding, "GET")).json()).toEqual(first);
