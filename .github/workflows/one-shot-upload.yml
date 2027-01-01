@@ -1,0 +1,66 @@
+name: One-shot test upload
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: Source archive URL
+        required: true
+      apk_url:
+        description: APK URL
+        required: true
+      apk_name:
+        description: APK asset filename
+        required: true
+      tag:
+        description: Release tag
+        required: true
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "${{ inputs.source_url }}" -o /tmp/source.tar.gz
+          tar -xzf /tmp/source.tar.gz -C "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Integrate built-in voice feature and mobile test build" -m "Add the ENGRAM-owned voice bridge, desktop wiring, voice call/profile UI, chat reliability updates and mobile localization/privacy changes. Bump the Android test version code to 5. FULL_REZZ stays unchanged. Generated with Freebuff. Co-Authored-By: Freebuff <noreply@freebuff.com>"
+            git push origin HEAD:main
+          fi
+      - name: Download APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "${{ inputs.apk_url }}" -o "/tmp/${{ inputs.apk_name }}"
+          (cd /tmp && sha256sum "${{ inputs.apk_name }}" > "${{ inputs.apk_name }}.sha256")
+          cat "/tmp/${{ inputs.apk_name }}.sha256"
+      - name: Create release and upload APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          APK_NAME: ${{ inputs.apk_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target main --prerelease --title "ENGRAM Android test APK" --notes "Test APK built from main. arm64-v8a, debug-signed for sideload testing."
+          fi
+          gh release upload "$TAG" "/tmp/$APK_NAME" "/tmp/$APK_NAME.sha256" --clobber
+      - name: Remove one-shot workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -q .github/workflows/one-shot-upload.yml
+          git commit -m "Remove one-shot upload workflow"
+          git push origin HEAD:main
