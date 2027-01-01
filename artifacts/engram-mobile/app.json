@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "ai.pyri.engram",
-      "versionCode": 5
+      "versionCode": 6
     },
     "web": {
       "favicon": "./assets/images/icon.png"
