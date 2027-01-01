@@ -8,6 +8,7 @@ const {
   withAppBuildGradle,
   withDangerousMod,
   withGradleProperties,
+  withMainActivity,
   withMainApplication,
 } = require("expo/config-plugins");
 const fs = require("node:fs");
@@ -199,6 +200,39 @@ class CrashActivity : Activity() {
   ]);
 }
 
+const DISCARDED_SAVED_STATE = `  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    // ENGRAM always starts with onCreate(null) and restores no native state.
+    // Discard the saved state so accumulated fragments and activity-result
+    // registry entries never exceed the Android Binder transaction limit.
+    outState.clear()
+  }
+
+`;
+
+function withDiscardedSavedState(config) {
+  return withMainActivity(config, (cfg) => {
+    if (cfg.modResults.language !== "kt") {
+      throw new Error(
+        "withAndroidLaunchReliability: expected a Kotlin MainActivity",
+      );
+    }
+    let source = cfg.modResults.contents;
+    if (!source.includes("override fun onSaveInstanceState")) {
+      const marker =
+        "  /**\n   * Returns the name of the main component registered from JavaScript.";
+      if (!source.includes(marker)) {
+        throw new Error(
+          "withAndroidLaunchReliability: could not find MainActivity marker",
+        );
+      }
+      source = source.replace(marker, `${DISCARDED_SAVED_STATE}${marker}`);
+    }
+    cfg.modResults.contents = source;
+    return cfg;
+  });
+}
+
 function withPackagingExcludes(config) {
   return withAppBuildGradle(config, (cfg) => {
     let gradle = cfg.modResults.contents;
@@ -226,6 +260,7 @@ module.exports = function withAndroidLaunchReliability(config) {
   config = withSupportedArchitectures(config);
   config = withHermesCompatibility(config);
   config = withPackagingExcludes(config);
+  config = withDiscardedSavedState(config);
   config = withStartupCrashHandler(config);
   return config;
 };
