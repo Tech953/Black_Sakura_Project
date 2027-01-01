@@ -1,0 +1,10 @@
+--- a/artifacts/api-server/src/routes/index.ts
++++ b/artifacts/api-server/src/routes/index.ts
+@@
+ import simulationsRouter from "./simulations";
++import voiceProfilesRouter from "./voice-profiles";
+ import mediaRouter from "./media";
+@@
+ router.use(simulationsRouter);
++router.use(voiceProfilesRouter);
+ router.use(mediaRouter);

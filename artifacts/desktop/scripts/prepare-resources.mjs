@@ -107,6 +107,14 @@ for (const file of readdirSync(apiDist)) {
   }
 }
 
+// 1b. Built-in voice bridge. The embedded server runs this Python file with
+//     the bundled runtime interpreter and bundled voice_studio package.
+const voiceBridgeSrc = path.join(repoRoot, "artifacts", "api-server", "voice-bridge");
+const voiceBridgeOut = path.join(resources, "voice-bridge");
+requireDir(voiceBridgeSrc, "The built-in voice bridge source is missing.");
+mkdirSync(voiceBridgeOut, { recursive: true });
+cpSync(path.join(voiceBridgeSrc, "local_worker.py"), path.join(voiceBridgeOut, "local_worker.py"));
+
 // 2. PGlite — the only externalized runtime dependency of the server bundle.
 //    Dereference the pnpm symlink so the package (incl. its wasm/data files)
 //    ships as real files next to the bundle, resolvable as a bare import.

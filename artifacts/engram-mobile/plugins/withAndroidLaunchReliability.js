@@ -199,9 +199,33 @@ class CrashActivity : Activity() {
   ]);
 }
 
+function withPackagingExcludes(config) {
+  return withAppBuildGradle(config, (cfg) => {
+    let gradle = cfg.modResults.contents;
+    const exclude = 'META-INF/versions/9/OSGI-INF/MANIFEST.MF';
+    if (!gradle.includes(exclude)) {
+      const marker = "    packagingOptions {\n";
+      if (!gradle.includes(marker)) {
+        throw new Error(
+          "withAndroidLaunchReliability: could not find packagingOptions in app/build.gradle",
+        );
+      }
+      gradle = gradle.replace(
+        marker,
+        `${marker}        resources {\n` +
+          `            excludes += ["${exclude}"]\n` +
+          `        }\n`,
+      );
+    }
+    cfg.modResults.contents = gradle;
+    return cfg;
+  });
+}
+
 module.exports = function withAndroidLaunchReliability(config) {
   config = withSupportedArchitectures(config);
   config = withHermesCompatibility(config);
+  config = withPackagingExcludes(config);
   config = withStartupCrashHandler(config);
   return config;
 };

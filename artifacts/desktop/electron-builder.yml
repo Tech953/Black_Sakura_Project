@@ -52,6 +52,10 @@ extraResources:
   # the package dir itself, not a node_modules dir) to land it in place.
   - from: resources/server/node_modules/@electric-sql/pglite
     to: server/node_modules/@electric-sql/pglite
+  # ENGRAM's built-in voice bridge. The embedded server runs it with the
+  # bundled Python runtime staged under resources/full-rezz.
+  - from: resources/voice-bridge
+    to: voice-bridge
   - from: resources/web
     to: web
   - from: resources/drizzle

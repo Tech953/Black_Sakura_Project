@@ -716,7 +716,18 @@
     "webmVideoOption": "वीडियो के रूप में",
     "uploadingFile": "फ़ाइल अपलोड हो रही है…",
     "uploadProgress": "फ़ाइल अपलोड हो रही है: {{percent}}%",
-    "cancelUpload": "अपलोड रद्द करें"
+    "cancelUpload": "अपलोड रद्द करें",
+    "cancel": "रद्द करें",
+    "deleteConfirm": "यह मीडिया एसेट हटाएँ? इसके अवलोकन सुरक्षित रहते हैं।",
+    "deleteFailed": "हटाना विफल",
+    "deleteFailedBody": "मीडिया एसेट हटाया नहीं जा सका।",
+    "retryFailed": "पुनः प्रयास विफल",
+    "retryFailedBody": "मीडिया को फिर से कतार में नहीं डाला जा सका।",
+    "openPreview": "मूल पूर्वावलोकन खोलें",
+    "previewFailed": "पूर्वावलोकन नहीं खोला जा सका।",
+    "uploadFailed": "अपलोड विफल",
+    "connectionLost": "मीडिया उपलब्ध नहीं है",
+    "connectionLostBody": "ENGRAM कोर से संपर्क नहीं हो सका।"
   },
   "memory": {
     "title": "स्मृति आर्किटेक्चर",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "फ़ीड",
       "chat": "चैट",
-      "inquiry": "पूछताछ"
+      "inquiry": "पूछताछ",
+      "media": "मीडिया"
     },
     "personas": {
       "kicker": "ENGRAM // रजिस्ट्री",
@@ -1021,7 +1033,12 @@
       "downloading": "डाउनलोड हो रहा है… {{percent}}%",
       "pauseDownload": "डाउनलोड रोकें",
       "resumeDownload": "डाउनलोड फिर शुरू करें (अब तक {{size}})",
-      "downloadModel": "मॉडल डाउनलोड करें"
+      "downloadModel": "मॉडल डाउनलोड करें",
+      "accountKicker": "ENGRAM // खाता",
+      "signOut": "साइन आउट करें",
+      "signOutTitle": "ENGRAM से साइन आउट करें?",
+      "signOutBody": "आपका डाउनलोड किया गया निजी मॉडल इसी डिवाइस पर रहता है। खाते का इतिहास अलग रहता है और दोबारा साइन इन करने तक उपलब्ध नहीं होता।",
+      "cancel": "रद्द करें"
     },
     "notFound": {
       "title": "उफ़!",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "ईमेल",
+      "passwordLabel": "पासवर्ड",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "अपने सिग्नल पर लौटें।",
+        "subtitle": "अपने निजी पर्सोना वर्कस्पेस में साइन इन करें।",
+        "submit": "ENGRAM में प्रवेश करें",
+        "google": "Google के साथ जारी रखें",
+        "needsVerification": "इस साइन-इन के लिए एक अतिरिक्त सत्यापन चरण आवश्यक है।",
+        "googleFailed": "Google साइन-इन पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
+        "newHere": "ENGRAM पर नए हैं?",
+        "createAccount": "खाता बनाएँ"
+      },
+      "signUp": {
+        "title": "एक निजी वर्कस्पेस शुरू करें।",
+        "subtitle": "आपका लोकल और ऑनलाइन इतिहास आपके खाते तक ही सीमित रहता है।",
+        "verifyTitle": "अपना सिग्नल सत्यापित करें।",
+        "verifySubtitle": "अपने ईमेल पर भेजा गया कोड दर्ज करें।",
+        "passwordPlaceholder": "पासवर्ड चुनें",
+        "codePlaceholder": "सत्यापन कोड",
+        "create": "खाता बनाएँ",
+        "verify": "खाता सत्यापित करें",
+        "resend": "दूसरा कोड भेजें",
+        "verificationFailed": "वह सत्यापन कोड स्वीकार नहीं किया गया।",
+        "alreadyConnected": "पहले से खाता है?",
+        "signIn": "साइन इन करें"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "सिमुलेशन",
       "terminal": "टर्मिनल",
       "chat": "चैट",
+      "voiceChat": "वॉइस चैट",
+      "voiceProfiles": "वॉइस प्रोफ़ाइल",
       "environment": "पर्यावरण",
       "inquiry": "पूछताछ",
       "media": "मीडिया",

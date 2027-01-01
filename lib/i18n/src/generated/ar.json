@@ -716,7 +716,18 @@
     "webmVideoOption": "كفيديو",
     "uploadingFile": "جارٍ رفع الملف…",
     "uploadProgress": "رفع الملف: {{percent}}%",
-    "cancelUpload": "إلغاء الرفع"
+    "cancelUpload": "إلغاء الرفع",
+    "cancel": "إلغاء",
+    "deleteConfirm": "هل تريد حذف هذا الأصل الإعلامي؟ يتم الاحتفاظ بملاحظاته.",
+    "deleteFailed": "فشل الحذف",
+    "deleteFailedBody": "تعذّر حذف الأصل الإعلامي.",
+    "retryFailed": "فشلت إعادة المحاولة",
+    "retryFailedBody": "تعذّرت إعادة إدراج الوسائط في قائمة الانتظار.",
+    "openPreview": "فتح المعاينة الأصلية",
+    "previewFailed": "تعذّر فتح المعاينة.",
+    "uploadFailed": "فشل الرفع",
+    "connectionLost": "الوسائط غير متاحة",
+    "connectionLostBody": "تعذّر الوصول إلى نواة ENGRAM."
   },
   "memory": {
     "title": "بنية الذاكرة",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "البث",
       "chat": "الدردشة",
-      "inquiry": "الاستفسار"
+      "inquiry": "الاستفسار",
+      "media": "الوسائط"
     },
     "personas": {
       "kicker": "ENGRAM // السجل",
@@ -1021,7 +1033,12 @@
       "downloading": "جارٍ التنزيل… {{percent}}%",
       "pauseDownload": "إيقاف التنزيل مؤقتًا",
       "resumeDownload": "استئناف التنزيل ({{size}} حتى الآن)",
-      "downloadModel": "تنزيل النموذج"
+      "downloadModel": "تنزيل النموذج",
+      "accountKicker": "ENGRAM // الحساب",
+      "signOut": "تسجيل الخروج",
+      "signOutTitle": "تسجيل الخروج من ENGRAM؟",
+      "signOutBody": "يبقى النموذج الخاص الذي نزّلته على هذا الجهاز. يظل سجل الحساب معزولًا وغير متاح حتى تسجّل الدخول مرة أخرى.",
+      "cancel": "إلغاء"
     },
     "notFound": {
       "title": "عفوًا!",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "البريد الإلكتروني",
+      "passwordLabel": "كلمة المرور",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "عُد إلى إشارتك.",
+        "subtitle": "سجّل الدخول إلى مساحة الشخصيات الخاصة بك.",
+        "submit": "ادخل إلى ENGRAM",
+        "google": "المتابعة باستخدام Google",
+        "needsVerification": "يتطلب تسجيل الدخول هذا خطوة تحقق إضافية.",
+        "googleFailed": "تعذّر إكمال تسجيل الدخول عبر Google. يُرجى المحاولة مرة أخرى.",
+        "newHere": "جديد على ENGRAM؟",
+        "createAccount": "أنشئ حسابًا"
+      },
+      "signUp": {
+        "title": "ابدأ مساحة خاصة.",
+        "subtitle": "يبقى سجلك المحلي وعبر الإنترنت مرتبطًا بحسابك فقط.",
+        "verifyTitle": "تحقّق من إشارتك.",
+        "verifySubtitle": "أدخل الرمز المرسل إلى بريدك الإلكتروني.",
+        "passwordPlaceholder": "اختر كلمة مرور",
+        "codePlaceholder": "رمز التحقق",
+        "create": "إنشاء حساب",
+        "verify": "تحقق من الحساب",
+        "resend": "أرسل رمزًا آخر",
+        "verificationFailed": "لم يتم قبول رمز التحقق هذا.",
+        "alreadyConnected": "لديك حساب بالفعل؟",
+        "signIn": "تسجيل الدخول"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "المحاكاة",
       "terminal": "الطرفية",
       "chat": "الدردشة",
+      "voiceChat": "محادثة صوتية",
+      "voiceProfiles": "ملفات الصوت",
       "environment": "البيئة",
       "inquiry": "الاستعلام",
       "media": "الوسائط",

@@ -716,7 +716,18 @@
     "webmVideoOption": "Come video",
     "uploadingFile": "Caricamento file…",
     "uploadProgress": "Caricamento file: {{percent}}%",
-    "cancelUpload": "Annulla caricamento"
+    "cancelUpload": "Annulla caricamento",
+    "cancel": "Annulla",
+    "deleteConfirm": "Eliminare questo contenuto multimediale? Le sue osservazioni vengono conservate.",
+    "deleteFailed": "Eliminazione non riuscita",
+    "deleteFailedBody": "Non è stato possibile eliminare il contenuto multimediale.",
+    "retryFailed": "Nuovo tentativo non riuscito",
+    "retryFailedBody": "Non è stato possibile rimettere in coda il contenuto multimediale.",
+    "openPreview": "Apri anteprima originale",
+    "previewFailed": "Non è stato possibile aprire l'anteprima.",
+    "uploadFailed": "Caricamento non riuscito",
+    "connectionLost": "Contenuti multimediali non disponibili",
+    "connectionLostBody": "Non è stato possibile raggiungere il core di ENGRAM."
   },
   "memory": {
     "title": "ARCHITETTURA DELLA MEMORIA",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "Feed",
       "chat": "Chat",
-      "inquiry": "Interrogazione"
+      "inquiry": "Interrogazione",
+      "media": "Media"
     },
     "personas": {
       "kicker": "ENGRAM // REGISTRO",
@@ -1021,7 +1033,12 @@
       "downloading": "Download… {{percent}}%",
       "pauseDownload": "Metti in pausa download",
       "resumeDownload": "Riprendi download ({{size}} finora)",
-      "downloadModel": "Scarica modello"
+      "downloadModel": "Scarica modello",
+      "accountKicker": "ENGRAM // ACCOUNT",
+      "signOut": "Esci",
+      "signOutTitle": "Uscire da ENGRAM?",
+      "signOutBody": "Il tuo modello privato scaricato resta su questo dispositivo. La cronologia dell'account rimane isolata e non disponibile finché non accedi di nuovo.",
+      "cancel": "Annulla"
     },
     "notFound": {
       "title": "Ops!",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "EMAIL",
+      "passwordLabel": "PASSWORD",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "Torna al tuo segnale.",
+        "subtitle": "Accedi al tuo spazio privato di personaggi.",
+        "submit": "ENTRA IN ENGRAM",
+        "google": "Continua con Google",
+        "needsVerification": "Questo accesso richiede un passaggio di verifica aggiuntivo.",
+        "googleFailed": "Non è stato possibile completare l'accesso con Google. Riprova.",
+        "newHere": "Nuovo su ENGRAM?",
+        "createAccount": "Crea un account"
+      },
+      "signUp": {
+        "title": "Inizia uno spazio privato.",
+        "subtitle": "La cronologia locale e online resta associata al tuo account.",
+        "verifyTitle": "Verifica il tuo segnale.",
+        "verifySubtitle": "Inserisci il codice inviato alla tua email.",
+        "passwordPlaceholder": "Scegli una password",
+        "codePlaceholder": "Codice di verifica",
+        "create": "CREA ACCOUNT",
+        "verify": "VERIFICA ACCOUNT",
+        "resend": "Invia un altro codice",
+        "verificationFailed": "Il codice di verifica non è stato accettato.",
+        "alreadyConnected": "Hai già un account?",
+        "signIn": "Accedi"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "Simulazioni",
       "terminal": "Terminale",
       "chat": "Chat",
+      "voiceChat": "Chat vocale",
+      "voiceProfiles": "Profili vocali",
       "environment": "Ambiente",
       "inquiry": "Indagine",
       "media": "Media",

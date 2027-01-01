@@ -716,7 +716,18 @@
     "webmVideoOption": "動画として",
     "uploadingFile": "ファイルをアップロード中…",
     "uploadProgress": "ファイルをアップロード中: {{percent}}%",
-    "cancelUpload": "アップロードをキャンセル"
+    "cancelUpload": "アップロードをキャンセル",
+    "cancel": "キャンセル",
+    "deleteConfirm": "このメディアを削除しますか？観察結果は保持されます。",
+    "deleteFailed": "削除に失敗しました",
+    "deleteFailedBody": "メディアを削除できませんでした。",
+    "retryFailed": "再試行に失敗しました",
+    "retryFailedBody": "メディアを再びキューに入れられませんでした。",
+    "openPreview": "元のプレビューを開く",
+    "previewFailed": "プレビューを開けませんでした。",
+    "uploadFailed": "アップロードに失敗しました",
+    "connectionLost": "メディアを利用できません",
+    "connectionLostBody": "ENGRAM コアに接続できませんでした。"
   },
   "memory": {
     "title": "メモリアーキテクチャ",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "フィード",
       "chat": "チャット",
-      "inquiry": "問い合わせ"
+      "inquiry": "問い合わせ",
+      "media": "メディア"
     },
     "personas": {
       "kicker": "ENGRAM // レジストリ",
@@ -1021,7 +1033,12 @@
       "downloading": "ダウンロード中… {{percent}}%",
       "pauseDownload": "ダウンロードを一時停止",
       "resumeDownload": "ダウンロード再開（現在 {{size}}）",
-      "downloadModel": "モデルをダウンロード"
+      "downloadModel": "モデルをダウンロード",
+      "accountKicker": "ENGRAM // アカウント",
+      "signOut": "サインアウト",
+      "signOutTitle": "ENGRAM からサインアウトしますか?",
+      "signOutBody": "ダウンロードしたプライベートモデルはこの端末に残ります。アカウントの履歴は分離されたままで、再度サインインするまで利用できません。",
+      "cancel": "キャンセル"
     },
     "notFound": {
       "title": "おっと！",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "メールアドレス",
+      "passwordLabel": "パスワード",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "あなたの信号へ戻る。",
+        "subtitle": "プライベートなペルソナワークスペースにサインインします。",
+        "submit": "ENGRAM に入る",
+        "google": "Google で続行",
+        "needsVerification": "このサインインには追加の確認手順が必要です。",
+        "googleFailed": "Google サインインを完了できませんでした。もう一度お試しください。",
+        "newHere": "ENGRAM は初めてですか?",
+        "createAccount": "アカウントを作成"
+      },
+      "signUp": {
+        "title": "プライベートワークスペースを始めましょう。",
+        "subtitle": "ローカルとオンラインの履歴は、あなたのアカウントに紐づきます。",
+        "verifyTitle": "信号を確認してください。",
+        "verifySubtitle": "メールに送信されたコードを入力してください。",
+        "passwordPlaceholder": "パスワードを設定",
+        "codePlaceholder": "確認コード",
+        "create": "アカウントを作成",
+        "verify": "アカウントを確認",
+        "resend": "コードを再送信",
+        "verificationFailed": "その確認コードは受け付けられませんでした。",
+        "alreadyConnected": "すでにアカウントをお持ちですか?",
+        "signIn": "サインイン"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "シミュレーション",
       "terminal": "ターミナル",
       "chat": "チャット",
+      "voiceChat": "ボイスチャット",
+      "voiceProfiles": "ボイスプロファイル",
       "environment": "環境",
       "inquiry": "問い合わせ",
       "media": "メディア",

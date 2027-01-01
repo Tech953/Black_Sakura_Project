@@ -11,6 +11,8 @@
     "simulations": "Simulations",
     "terminal": "Terminal",
     "chat": "Chat",
+    "voiceChat": "Voice Chat",
+    "voiceProfiles": "Voice Profiles",
     "environment": "Environment",
     "inquiry": "Inquiry",
     "media": "Media",

@@ -104,6 +104,7 @@ const fullRezzPython = path.join(
   "python",
   "python.exe",
 );
+const voiceBridgeDir = path.join(resourcesDir, "voice-bridge");
 
 // Bundled ffmpeg/ffprobe (staged by prepare-resources.mjs, shipped via
 // extraResources). The embedded server spawns these for the VIDEO modality, so
@@ -713,6 +714,12 @@ function buildServerEnv(settings: Settings, port: number): NodeJS.ProcessEnv {
     WEB_DIST: webDist,
     FULL_REZZ_ROOT: fullRezzRoot,
     FULL_REZZ_WORKSPACE_DIR: userDataPath("full-rezz"),
+    // Built-in voice: ENGRAM's own bridge runs on the bundled runtime/models.
+    // No separately installed voice program or external path configuration is needed.
+    ENGRAM_VOICE_BRIDGE: voiceBridgeDir,
+    ENGRAM_VOICE_RUNTIME_ROOT: fullRezzRoot,
+    ENGRAM_VOICE_MODEL_ROOT: path.join(fullRezzRoot, "models"),
+    ENGRAM_VOICE_WORKSPACE: userDataPath("voice"),
     // LAN access is opt-in: when enabled the embedded api-server listens on
     // all interfaces so the ENGRAM mobile app can connect from the same
     // network. The bundled llama-server always stays loopback-only.
@@ -722,12 +729,20 @@ function buildServerEnv(settings: Settings, port: number): NodeJS.ProcessEnv {
     LLM_MODEL: active.model,
     LLM_API_KEY: apiKey,
   };
+  // The embedded API server is the loopback desktop process. Enable the
+  // local-only voice worker flag only in this configuration; LAN mode removes
+  // it so the worker always fails closed for remote clients.
+  if (settings.allowLan) delete env.VOICE_STUDIO_LOCAL_ONLY;
+  else env.VOICE_STUDIO_LOCAL_ONLY = "1";
   // Point the server child at the bundled ffmpeg/ffprobe when present so video
   // perception runs offline. If a binary is missing (e.g. a partial build), leave
   // the var unset so the extractor falls back to a system install on PATH.
   if (existsSync(ffmpegBin)) env.FFMPEG_PATH = ffmpegBin;
   if (existsSync(ffprobeBin)) env.FFPROBE_PATH = ffprobeBin;
-  if (existsSync(fullRezzPython)) env.FULL_REZZ_PYTHON = fullRezzPython;
+  if (existsSync(fullRezzPython)) {
+    env.FULL_REZZ_PYTHON = fullRezzPython;
+    env.ENGRAM_VOICE_PYTHON = fullRezzPython;
+  }
   return env;
 }
 

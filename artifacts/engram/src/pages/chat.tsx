@@ -47,6 +47,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+/** Abort a reply when no stream bytes arrive for this long. */
+const STREAM_IDLE_TIMEOUT_MS = 90_000;
 
 function describeDeleteFailure(error: unknown, t: TFunction): string {
   const status =
@@ -229,6 +231,7 @@ export default function Chat() {
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fullRezzFileInputRef = useRef<HTMLInputElement>(null);
   const audioObjectUrlsRef = useRef<string[]>([]);
@@ -246,7 +249,10 @@ export default function Chat() {
   );
 
   function scrollToBottom() {
-    setTimeout(() => {
+    // Coalesce streamed updates into one scroll per burst.
+    if (scrollTimerRef.current !== null) return;
+    scrollTimerRef.current = setTimeout(() => {
+      scrollTimerRef.current = null;
       if (scrollRef.current) {
         scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
       }
@@ -625,18 +631,65 @@ export default function Chat() {
     const groupParticipantIds = activeConv?.engramIds ?? [];
     const isGroup = groupParticipantIds.length >= 2;
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
     setStreaming(true);
-    const assistantIdx = messages.length + 1;
-    if (!isGroup) {
-      setMessages((prev) => [...prev, { role: "assistant", content: "", streaming: true }]);
-    }
+    const assistantTempId = isGroup ? null : -Date.now();
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: userMsg },
+      ...(assistantTempId !== null
+        ? [{ id: assistantTempId, role: "assistant" as const, content: "", streaming: true }]
+        : []),
+    ]);
 
     const ctrl = new AbortController();
     abortRef.current = ctrl;
 
     let responseStatus: number | null = null;
+    let accumulated = "";
+    let paintFrame: number | null = null;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    let timedOut = false;
+    let completed = false;
+    let streamFailed = false;
+    let aborted = false;
+
+    const paint = () => {
+      paintFrame = null;
+      if (assistantTempId === null) return;
+      setMessages((prev) => {
+        let changed = false;
+        const next = prev.map((message) => {
+          if (message.id !== assistantTempId || message.content === accumulated) return message;
+          changed = true;
+          return { ...message, content: accumulated };
+        });
+        return changed ? next : prev;
+      });
+    };
+    const schedulePaint = () => {
+      if (assistantTempId === null) return;
+      if (typeof requestAnimationFrame !== "function") {
+        paint();
+        return;
+      }
+      if (paintFrame === null) paintFrame = requestAnimationFrame(paint);
+    };
+    const clearIdleTimer = () => {
+      if (idleTimer !== null) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    };
+    const armIdleTimer = () => {
+      clearIdleTimer();
+      idleTimer = setTimeout(() => {
+        timedOut = true;
+        ctrl.abort();
+      }, STREAM_IDLE_TIMEOUT_MS);
+    };
+
     try {
+      armIdleTimer();
       const resp = await authFetch(`${BASE}/api/openai/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -652,11 +705,11 @@ export default function Chat() {
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let accumulated = "";
 
-      while (true) {
+      responseLoop: while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        armIdleTimer();
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -664,48 +717,72 @@ export default function Chat() {
           if (!line.startsWith("data: ")) continue;
           const raw = line.slice(6).trim();
           if (!raw) continue;
+          let payload: {
+            content?: string;
+            done?: boolean;
+            error?: unknown;
+            message?: unknown;
+            speakerEngramId?: number;
+          };
           try {
-            const payload = JSON.parse(raw);
-            if (payload.done) break;
-            if (payload.error) {
-              toast({ title: t("toastGenerationError"), description: payload.error, variant: "destructive" });
-              break;
+            payload = JSON.parse(raw);
+          } catch {
+            continue;
+          }
+          if (payload.error) {
+            toast({
+              title: t("toastGenerationError"),
+              description:
+                typeof payload.message === "string" && payload.message
+                  ? payload.message
+                  : String(payload.error),
+              variant: "destructive",
+            });
+            streamFailed = true;
+            void reader.cancel().catch(() => undefined);
+            break responseLoop;
+          }
+          if (payload.done) {
+            completed = true;
+            break responseLoop;
+          }
+          if (payload.content) {
+            if (payload.speakerEngramId != null) {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  role: "assistant",
+                  content: payload.content!,
+                  speakerEngramId: payload.speakerEngramId,
+                },
+              ]);
+            } else {
+              accumulated += payload.content;
+              schedulePaint();
             }
-            if (payload.content) {
-              if (payload.speakerEngramId != null) {
-                setMessages((prev) => [
-                  ...prev,
-                  {
-                    role: "assistant",
-                    content: payload.content,
-                    speakerEngramId: payload.speakerEngramId,
-                  },
-                ]);
-              } else {
-                accumulated += payload.content;
-                setMessages((prev) => {
-                  const next = [...prev];
-                  const idx = next.findIndex((m, i) => i === assistantIdx);
-                  if (idx !== -1) next[idx] = { ...next[idx], content: accumulated };
-                  return next;
-                });
-              }
-            }
-          } catch {}
+          }
         }
       }
-
-      if (!isGroup) {
-        setMessages((prev) => {
-          const next = [...prev];
-          const idx = next.findIndex((m, i) => i === assistantIdx);
-          if (idx !== -1) next[idx] = { role: "assistant", content: accumulated };
-          return next;
+      if (!completed && !streamFailed && !ctrl.signal.aborted) {
+        streamFailed = true;
+        toast({
+          title: t("toastGenerationError"),
+          description: t("toastCouldNotReachApi"),
+          variant: "destructive",
         });
       }
-      await reloadMessages(conversationId);
     } catch (err: unknown) {
-      if (err instanceof Error && err.name !== "AbortError") {
+      if (err instanceof Error && err.name === "AbortError") {
+        if (timedOut) {
+          toast({
+            title: t("toastNetworkError"),
+            description: t("toastCouldNotReachApi"),
+            variant: "destructive",
+          });
+        } else {
+          aborted = true;
+        }
+      } else {
         toast({
           title: t("toastNetworkError"),
           description:
@@ -715,15 +792,31 @@ export default function Chat() {
           variant: "destructive",
         });
       }
-      // Group replies are persisted and appended as they arrive. Aborting a
-      // group stream must leave the already-rendered human-triggered pass
-      // intact; only the synthetic single-chat placeholder is disposable.
-      if (!isGroup) {
-        setMessages((prev) => prev.filter((_, i) => i !== assistantIdx));
-      }
     } finally {
+      clearIdleTimer();
+      if (typeof cancelAnimationFrame === "function" && paintFrame !== null) {
+        cancelAnimationFrame(paintFrame);
+        paintFrame = null;
+      }
+      if (assistantTempId !== null) {
+        setMessages((prev) => {
+          if (!accumulated) return prev.filter((message) => message.id !== assistantTempId);
+          return prev.map((message) =>
+            message.id === assistantTempId
+              ? { ...message, content: accumulated, streaming: false }
+              : message,
+          );
+        });
+      }
       setStreaming(false);
       abortRef.current = null;
+    }
+
+    // Reconcile a finished or failed turn with the saved transcript so the new
+    // reply gets its server message ID. A stopped reply keeps its local partial
+    // text, which the server also saves before closing the stream.
+    if (!aborted && (completed || streamFailed)) {
+      await reloadMessages(conversationId);
     }
   }
 
@@ -773,6 +866,10 @@ export default function Chat() {
   useEffect(
     () => () => {
       for (const objectUrl of audioObjectUrlsRef.current) URL.revokeObjectURL(objectUrl);
+      if (scrollTimerRef.current !== null) {
+        clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = null;
+      }
     },
     [],
   );

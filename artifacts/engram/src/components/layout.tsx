@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
-import { Brain, Activity, Database, BookOpen, Users, Hash, FileCheck2, TrendingUp, BarChart3, MessageSquare, Radio, MessageCircleQuestion, Menu, Globe, Network, MessagesSquare, Terminal, FlaskConical, ScanEye, Download, Hammer, Settings } from "lucide-react";
+import { Brain, Activity, Database, BookOpen, Users, Hash, FileCheck2, TrendingUp, BarChart3, MessageSquare, Radio, MessageCircleQuestion, Menu, Globe, Network, MessagesSquare, Terminal, FlaskConical, ScanEye, Download, Hammer, Settings, AudioLines, Volume2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 
 const navItems = [
@@ -11,6 +11,8 @@ const navItems = [
   { href: "/simulations", labelKey: "items.simulations", icon: FlaskConical },
   { href: "/terminal", labelKey: "items.terminal", icon: Terminal },
   { href: "/chat", labelKey: "items.chat", icon: MessageSquare },
+  { href: "/voice-chat", labelKey: "items.voiceChat", icon: AudioLines },
+  { href: "/voice-profiles", labelKey: "items.voiceProfiles", icon: Volume2 },
   { href: "/environment", labelKey: "items.environment", icon: Radio },
   { href: "/inquiry", labelKey: "items.inquiry", icon: MessageCircleQuestion },
   { href: "/media", labelKey: "items.media", icon: ScanEye },

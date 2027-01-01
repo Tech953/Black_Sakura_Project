@@ -69,5 +69,16 @@
     "minutesAgo": "{{count}}m ago",
     "hoursAgo": "{{count}}h ago",
     "daysAgo": "{{count}}d ago"
-  }
+  },
+  "cancel": "Cancel",
+  "deleteConfirm": "Delete this media asset? Its observations are preserved.",
+  "deleteFailed": "Delete failed",
+  "deleteFailedBody": "The media asset could not be deleted.",
+  "retryFailed": "Retry failed",
+  "retryFailedBody": "The media could not be re-queued.",
+  "openPreview": "Open raw preview",
+  "previewFailed": "The preview could not be opened.",
+  "uploadFailed": "Upload failed",
+  "connectionLost": "Media unavailable",
+  "connectionLostBody": "Could not reach the ENGRAM core."
 }

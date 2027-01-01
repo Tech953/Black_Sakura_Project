@@ -13,6 +13,8 @@ import statsRouter from "./stats";
 import openaiRouter from "./openai";
 import engramsRouter from "./engrams";
 import task902VoiceBindingsRouter from "./task902-voice-bindings";
+import voiceProfilesRouter from "./voice-profiles";
+import voiceCallHostRouter from "./voice-call-host";
 import engramWorldModelRouter from "./engram-world-model";
 import hubRouter from "./hub";
 import messagesRouter from "./messages";
@@ -36,10 +38,18 @@ router.use(downloadRouter);
 // Task #902 uses verified Clerk auth without account/seed bootstrap.
 router.use(task902VoiceBindingsRouter);
 
+// The independent local voice worker enforces its own loopback checks and the
+// server-side Ch-IO host token. It has no account data and must stay reachable
+// to the separate Ch-IO host without a browser session.
+router.use(voiceProfilesRouter);
+
 // Every remaining HTTP, SSE, and offline-sync endpoint derives its account
 // identity exclusively from Clerk. Route handlers must scope reads/writes by
 // req.userId and never accept an owner identifier from the request.
 router.use(requireAuth);
+// Authenticated host bridge for live-call spoken replies. It resolves the
+// signed-in owner's approved voice binding and serves owner-scoped audio.
+router.use(voiceCallHostRouter);
 router.use(personalityRouter);
 router.use(memoriesRouter);
 router.use(journalRouter);

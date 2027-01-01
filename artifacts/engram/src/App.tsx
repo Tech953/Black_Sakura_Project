@@ -44,6 +44,8 @@ import Evolution from "@/pages/evolution";
 import Analytics from "@/pages/analytics";
 import CreateEngram from "@/pages/create-engram";
 import Chat from "@/pages/chat";
+import VoiceChat from "@/pages/voice-chat";
+import VoiceProfiles from "@/pages/voice-profiles";
 import Environment from "@/pages/environment";
 import Inquiry from "@/pages/inquiry";
 import Media from "@/pages/media";
@@ -285,6 +287,8 @@ function DashboardRoutes() {
         <Route path="/analytics" component={Analytics} />
         <Route path="/create-engram" component={CreateEngram} />
         <Route path="/chat" component={Chat} />
+        <Route path="/voice-chat" component={VoiceChat} />
+        <Route path="/voice-profiles" component={VoiceProfiles} />
         <Route path="/environment" component={Environment} />
         <Route path="/inquiry" component={Inquiry} />
         <Route path="/media" component={Media} />

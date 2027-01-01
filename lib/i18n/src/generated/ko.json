@@ -716,7 +716,18 @@
     "webmVideoOption": "동영상으로",
     "uploadingFile": "파일 업로드 중…",
     "uploadProgress": "파일 업로드 중: {{percent}}%",
-    "cancelUpload": "업로드 취소"
+    "cancelUpload": "업로드 취소",
+    "cancel": "취소",
+    "deleteConfirm": "이 미디어 자산을 삭제할까요? 관찰 내용은 보존됩니다.",
+    "deleteFailed": "삭제 실패",
+    "deleteFailedBody": "미디어 자산을 삭제하지 못했습니다.",
+    "retryFailed": "다시 시도 실패",
+    "retryFailedBody": "미디어를 다시 대기열에 넣지 못했습니다.",
+    "openPreview": "원본 미리보기 열기",
+    "previewFailed": "미리보기를 열지 못했습니다.",
+    "uploadFailed": "업로드 실패",
+    "connectionLost": "미디어를 사용할 수 없음",
+    "connectionLostBody": "ENGRAM 코어에 연결하지 못했습니다."
   },
   "memory": {
     "title": "메모리 아키텍처",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "피드",
       "chat": "채팅",
-      "inquiry": "탐문"
+      "inquiry": "탐문",
+      "media": "미디어"
     },
     "personas": {
       "kicker": "ENGRAM // REGISTRY",
@@ -1021,7 +1033,12 @@
       "downloading": "다운로드 중… {{percent}}%",
       "pauseDownload": "다운로드 일시중지",
       "resumeDownload": "다운로드 재개 (현재 {{size}})",
-      "downloadModel": "모델 다운로드"
+      "downloadModel": "모델 다운로드",
+      "accountKicker": "ENGRAM // 계정",
+      "signOut": "로그아웃",
+      "signOutTitle": "ENGRAM에서 로그아웃할까요?",
+      "signOutBody": "다운로드한 비공개 모델은 이 기기에 남아 있습니다. 계정 기록은 격리된 상태로 유지되며 다시 로그인할 때까지 사용할 수 없습니다.",
+      "cancel": "취소"
     },
     "notFound": {
       "title": "앗!",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "이메일",
+      "passwordLabel": "비밀번호",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "당신의 신호로 돌아오세요.",
+        "subtitle": "비공개 페르소나 작업 공간에 로그인하세요.",
+        "submit": "ENGRAM 입장",
+        "google": "Google로 계속",
+        "needsVerification": "이 로그인에는 추가 확인 단계가 필요합니다.",
+        "googleFailed": "Google 로그인을 완료하지 못했습니다. 다시 시도하세요.",
+        "newHere": "ENGRAM이 처음인가요?",
+        "createAccount": "계정 만들기"
+      },
+      "signUp": {
+        "title": "비공개 작업 공간을 시작하세요.",
+        "subtitle": "로컬 및 온라인 기록은 계정에만 연결됩니다.",
+        "verifyTitle": "신호를 확인하세요.",
+        "verifySubtitle": "이메일로 받은 코드를 입력하세요.",
+        "passwordPlaceholder": "비밀번호 선택",
+        "codePlaceholder": "확인 코드",
+        "create": "계정 만들기",
+        "verify": "계정 확인",
+        "resend": "코드 다시 보내기",
+        "verificationFailed": "이 확인 코드는 승인되지 않았습니다.",
+        "alreadyConnected": "이미 계정이 있나요?",
+        "signIn": "로그인"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "시뮬레이션",
       "terminal": "터미널",
       "chat": "채팅",
+      "voiceChat": "음성 채팅",
+      "voiceProfiles": "음성 프로필",
       "environment": "환경",
       "inquiry": "탐구",
       "media": "미디어",

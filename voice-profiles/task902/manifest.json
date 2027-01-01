@@ -1,0 +1,27 @@
+{
+  "task": 902,
+  "profile": {
+    "file": "../Rebecca_Final_Audited_Voice_Profile.json",
+    "sha256": "8578d43205553dc022c8784edaef52cbf6f527d6111aeb52e93feff518c20a29",
+    "profileId": "voice_57373fea79f3473e",
+    "revision": 2,
+    "mode": "writable_continuation_only",
+    "bindingStatus": "unbound_until_authenticated_owner_confirms"
+  },
+  "crew": {
+    "file": "Ch-IO-crew-voice-profiles-draft.md",
+    "sha256": "570ab7e3c6a4b207f3da7b48863ed5a70d749b36aff274b3cb6471b06da9aea4",
+    "names": [
+      "Sasha",
+      "T-Bug",
+      "Arezo",
+      "Ilex"
+    ],
+    "status": "unaudited_unbound"
+  },
+  "policy": {
+    "fullRezz": "immutable; excluded",
+    "network": "local-only runtime; no cloud fallback",
+    "realInferenceVerified": false
+  }
+}

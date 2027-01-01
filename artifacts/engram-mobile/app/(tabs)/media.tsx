@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/expo";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
@@ -62,13 +63,13 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function formatTime(iso: string): string {
+function formatTime(iso: string, t: TFunction): string {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return t("time.justNow");
+  if (minutes < 60) return t("time.minutesAgo", { count: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
+  if (hours < 24) return t("time.hoursAgo", { count: hours });
+  return t("time.daysAgo", { count: Math.round(hours / 24) });
 }
 
 function modalityIcon(modality: string): React.ComponentProps<typeof Feather>["name"] {
@@ -175,7 +176,7 @@ function MediaAssetCard({
             style={[styles.assetMeta, { color: colors.mutedForeground }]}
           >
             {asset.mimeType} · {engramName} · {formatBytes(asset.sizeBytes)} ·{" "}
-            {formatTime(asset.createdAt)}
+            {formatTime(asset.createdAt, t)}
           </Text>
         </View>
         <View style={[styles.status, { borderColor: toneColor + "88" }]}>
@@ -620,7 +621,7 @@ export default function MediaScreen() {
         <View>
           <View style={styles.headerRow}>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.kicker, { color: colors.primary }]}>MEDIA PERCEPTION</Text>
+              <Text style={[styles.kicker, { color: colors.primary }]}>{t("title")}</Text>
               <Text style={[styles.title, { color: colors.foreground }]}>{t("title")}</Text>
               <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
                 {t("subtitle")}

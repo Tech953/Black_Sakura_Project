@@ -1547,7 +1547,13 @@ describe("chat message streaming", () => {
     });
     expect(res.status).toBe(200);
     const events = parseSse(await res.text());
-    expect(events).toContainEqual({ error: "Generation failed" });
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        error: "Generation failed",
+        code: "unavailable",
+        message: "The language-model provider is unavailable.",
+      }),
+    );
     // assistant message is NOT persisted on failure
     expect(h.store.messages.map((m) => m.role)).toEqual(["user"]);
   });

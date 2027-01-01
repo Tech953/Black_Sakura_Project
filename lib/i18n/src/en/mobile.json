@@ -4,7 +4,8 @@
     "hub": "Hub",
     "feed": "Feed",
     "chat": "Chat",
-    "inquiry": "Inquiry"
+    "inquiry": "Inquiry",
+    "media": "Media"
   },
   "personas": {
     "kicker": "ENGRAM // REGISTRY",
@@ -301,7 +302,12 @@
     "downloading": "Downloading… {{percent}}%",
     "pauseDownload": "Pause download",
     "resumeDownload": "Resume download ({{size}} so far)",
-    "downloadModel": "Download model"
+    "downloadModel": "Download model",
+    "accountKicker": "ENGRAM // ACCOUNT",
+    "signOut": "Sign out",
+    "signOutTitle": "Sign out of ENGRAM?",
+    "signOutBody": "Your downloaded private model stays on this device. Account history remains isolated and is unavailable until you sign in again.",
+    "cancel": "Cancel"
   },
   "notifications": {
     "kicker": "ENGRAM // OUTREACH",
@@ -343,5 +349,34 @@
     "details": "CRASH DETAILS",
     "copyHint": "Press and hold the details above to select and copy them.",
     "continue": "Continue"
+  },
+  "auth": {
+    "emailLabel": "EMAIL",
+    "passwordLabel": "PASSWORD",
+    "emailPlaceholder": "you@example.com",
+    "signIn": {
+      "title": "Return to your signal.",
+      "subtitle": "Sign in to your private persona workspace.",
+      "submit": "ENTER ENGRAM",
+      "google": "Continue with Google",
+      "needsVerification": "This sign-in needs an additional verification step.",
+      "googleFailed": "Google sign-in could not be completed. Please try again.",
+      "newHere": "New to ENGRAM?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Begin a private workspace.",
+      "subtitle": "Your local and online history stay scoped to your account.",
+      "verifyTitle": "Verify your signal.",
+      "verifySubtitle": "Enter the code sent to your email.",
+      "passwordPlaceholder": "Choose a password",
+      "codePlaceholder": "Verification code",
+      "create": "CREATE ACCOUNT",
+      "verify": "VERIFY ACCOUNT",
+      "resend": "Send another code",
+      "verificationFailed": "That verification code was not accepted.",
+      "alreadyConnected": "Already connected?",
+      "signIn": "Sign in"
+    }
   }
 }

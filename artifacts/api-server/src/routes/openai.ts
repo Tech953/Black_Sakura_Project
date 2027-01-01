@@ -13,7 +13,8 @@ import {
   engramsTable,
 } from "@workspace/db/schema";
 import { and, eq, desc, asc, inArray, isNull, isNotNull, lt, or } from "drizzle-orm";
-import { llm, LLM_MODEL } from "../lib/llm";
+import { llm, LLM_MODEL, llmProviderFailureResponse } from "../lib/llm";
+import { modelHistoryLimitsFromEnv, selectModelHistory } from "../lib/chat-history";
 import { generateGroupChatTurn } from "../lib/engram-generation";
 import {
   CreateOpenaiConversationBody,
@@ -62,6 +63,11 @@ const uploadSingle = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MEDIA_MAX_BYTES, files: 1 },
 }).single("file");
+
+/** SSE comment interval while waiting for the first model token. */
+const LLM_STREAM_HEARTBEAT_MS = 15_000;
+/** Reply token cap. Override with LLM_MAX_COMPLETION_TOKENS when needed. */
+const LLM_MAX_COMPLETION_TOKENS = Number(process.env["LLM_MAX_COMPLETION_TOKENS"]) || 8192;
 
 const MAX_GROUP_PARTICIPANTS = 6;
 /** Hard request-scoped cap: no background loop survives the response or a restart. */
@@ -580,6 +586,14 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
       : "short";
   const continuationTurnLimit = GROUP_CONTINUATION_TURN_LIMITS[continuationMode];
 
+  // Load the saved transcript while persona context loads so the model request
+  // is not delayed by serial database round trips.
+  const historyPromise = db
+    .select()
+    .from(messages)
+    .where(eq(messages.conversationId, id))
+    .orderBy(messages.createdAt);
+
   // An engram-linked conversation embodies that engram's persona; otherwise PYRI answers.
   let systemPrompt: string;
   let isLiveFullRezz = false;
@@ -599,11 +613,13 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
     isLiveFullRezz = engram.slug === "rebecca-full-rezz-live";
     fullRezzProfileId =
       readFullRezzBinding(engram.voiceProfile)?.voice_profile_id ?? null;
-    const worldModelSummary = summarizeWorldModel(await loadRecentWorldModel(engram.id));
-    const perceptualContext = await buildPerceptualContext({
-      engramId: engram.id,
-      conversationId: id,
-    });
+    const [worldModelSummary, perceptualContext] = await Promise.all([
+      loadRecentWorldModel(engram.id).then((entries) => summarizeWorldModel(entries)),
+      buildPerceptualContext({
+        engramId: engram.id,
+        conversationId: id,
+      }),
+    ]);
     systemPrompt = buildEngramSystemPrompt({
       engram,
       situation:
@@ -613,22 +629,30 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
       responseLanguageInstruction: languageInstruction,
     });
   } else {
-    const [personalityRow] = await db.select().from(personalityTable).where(eq(personalityTable.ownerId, req.userId!));
-    const activePersonaRow = await db
-      .select()
-      .from(personasTable)
-      .where(eq(personasTable.isActive, true))
-      .limit(1);
-    const beliefsList = await db.select().from(beliefsTable);
-    const expressionsList =
+    const [
+      personalityRows,
+      activePersonaRows,
+      beliefsList,
+      expressionsList,
+      perceptualContext,
+    ] = await Promise.all([
+      db.select().from(personalityTable).where(eq(personalityTable.ownerId, req.userId!)),
+      db
+        .select()
+        .from(personasTable)
+        .where(eq(personasTable.isActive, true))
+        .limit(1),
+      db.select().from(beliefsTable),
       conv.mode === "silent"
-        ? []
-        : await db.select().from(expressionsTable).orderBy(expressionsTable.id);
-
-    // Default PYRI chat had NO world-model/perception injection. Surface a GLOBAL recent
-    // view (engramId null) so media uploaded anywhere, simulations, and environment
-    // activity reach PYRI — the system-wide companion, not a single engram.
-    const perceptualContext = await buildPerceptualContext({ conversationId: id });
+        ? Promise.resolve([])
+        : db.select().from(expressionsTable).orderBy(expressionsTable.id),
+      // Default PYRI chat had NO world-model/perception injection. Surface a GLOBAL recent
+      // view (engramId null) so media uploaded anywhere, simulations, and environment
+      // activity reach PYRI — the system-wide companion, not a single engram.
+      buildPerceptualContext({ conversationId: id }),
+    ]);
+    const personalityRow = personalityRows[0];
+    const activePersonaRow = activePersonaRows;
     systemPrompt = buildSystemPrompt({
       mode: conv.mode,
       personaName: conv.personaName ?? activePersonaRow[0]?.name,
@@ -652,11 +676,7 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
     });
   }
 
-  const history = await db
-    .select()
-    .from(messages)
-    .where(eq(messages.conversationId, id))
-    .orderBy(messages.createdAt);
+  const history = await historyPromise;
 
   const [userMessage] = await db
     .insert(messages)
@@ -733,7 +753,10 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
   // The live Full Rezz continuation retains a readable copy of the entire
   // historical transcript. Only recent exchanges belong in the model request;
   // replaying all 1,534 archived turns would exceed its context window.
-  const modelHistory = isLiveFullRezz ? history.slice(-24) : history;
+  // Other chats keep the newest messages inside a bounded request budget.
+  const modelHistory = isLiveFullRezz
+    ? history.slice(-24)
+    : selectModelHistory(history, modelHistoryLimitsFromEnv());
   const importedExcerpts = Array.isArray(fullRezzHistoryContext?.context_excerpts)
     ? fullRezzHistoryContext.context_excerpts.filter(
         (value): value is Record<string, unknown> =>
@@ -1063,45 +1086,117 @@ router.post("/openai/conversations/:id/messages", async (req, res) => {
     return;
   }
 
+  res.flushHeaders?.();
   let fullResponse = "";
+  let clientClosed = false;
+  let streamError: unknown = null;
+  const upstreamAbort = new AbortController();
+  const onClientClose = () => {
+    if (!res.writableEnded) {
+      clientClosed = true;
+      upstreamAbort.abort();
+    }
+  };
+  res.on("close", onClientClose);
+  const writeEvent = (payload: Record<string, unknown>) => {
+    if (clientClosed || res.writableEnded || res.destroyed) return;
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  };
+  // Comment frames keep proxies and browsers from treating a slow first token
+  // as a dead connection. Clients ignore lines that are not `data:` frames.
+  const heartbeat = setInterval(() => {
+    if (!clientClosed && !res.writableEnded && !res.destroyed) {
+      res.write(": keep-alive\n\n");
+    }
+  }, LLM_STREAM_HEARTBEAT_MS);
+  heartbeat.unref?.();
+
   try {
-    const stream = await llm.chat.completions.create({
-      model: LLM_MODEL,
-      max_completion_tokens: 8192,
-      messages: chatMessages,
-      stream: true,
-    });
+    const stream = await llm.chat.completions.create(
+      {
+        model: LLM_MODEL,
+        max_completion_tokens: LLM_MAX_COMPLETION_TOKENS,
+        messages: chatMessages,
+        stream: true,
+      },
+      { signal: upstreamAbort.signal },
+    );
 
     for await (const chunk of stream) {
+      if (clientClosed || res.destroyed) break;
       const delta = chunk.choices[0]?.delta?.content;
       if (delta) {
         fullResponse += delta;
-        res.write(`data: ${JSON.stringify({ content: delta })}\n\n`);
+        writeEvent({ content: delta });
       }
     }
-
-    const [assistantMessage] = await db
-      .insert(messages)
-      .values({
-        conversationId: id,
-        role: "assistant",
-        content: fullResponse,
-        speakerEngramId: conv.engramId ?? null,
-      })
-      .returning();
-    publishEvent({
-      type: "message.created",
-      ownerId: req.userId!,
-      conversationId: id,
-      engramId: conv.engramId ?? null,
-      data: assistantMessage,
-    });
-    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
   } catch (err) {
-    req.log.error(err);
-    res.write(`data: ${JSON.stringify({ error: "Generation failed" })}\n\n`);
+    if (clientClosed || res.destroyed) {
+      // The caller stopped the reply; no error frame can be delivered.
+      req.log.info({ conversationId: id }, "generation stopped because the client closed the stream");
+    } else {
+      streamError = err;
+      req.log.error(err);
+    }
+  } finally {
+    clearInterval(heartbeat);
+    res.off("close", onClientClose);
   }
-  res.end();
+
+  // A stopped or interrupted reply keeps the text that was already streamed.
+  // An empty reply is never saved as an assistant message.
+  if (fullResponse.length > 0) {
+    try {
+      const [assistantMessage] = await db
+        .insert(messages)
+        .values({
+          conversationId: id,
+          role: "assistant",
+          content: fullResponse,
+          speakerEngramId: conv.engramId ?? null,
+        })
+        .returning();
+      publishEvent({
+        type: "message.created",
+        ownerId: req.userId!,
+        conversationId: id,
+        engramId: conv.engramId ?? null,
+        data: assistantMessage,
+      });
+      if (streamError !== null) {
+        const failure = llmProviderFailureResponse(streamError);
+        writeEvent({
+          error: "Generation failed",
+          code: failure.code,
+          message: failure.message,
+          partial: true,
+        });
+      } else {
+        writeEvent({ done: true });
+      }
+    } catch (saveError) {
+      req.log.error(saveError, "assistant reply could not be saved");
+      writeEvent({
+        error: "Generation failed",
+        code: "save_failed",
+        message: "The reply could not be saved. Try again.",
+      });
+    }
+  } else if (streamError !== null) {
+    const failure = llmProviderFailureResponse(streamError);
+    writeEvent({
+      error: "Generation failed",
+      code: failure.code,
+      message: failure.message,
+    });
+  } else if (!clientClosed) {
+    writeEvent({
+      error: "Generation failed",
+      code: "empty_response",
+      message: "The language-model provider returned an empty response.",
+    });
+  }
+  if (!res.writableEnded && !res.destroyed) res.end();
 });
 
 /**

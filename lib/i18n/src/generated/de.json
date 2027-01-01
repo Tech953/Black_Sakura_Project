@@ -716,7 +716,18 @@
     "webmVideoOption": "Als Video",
     "uploadingFile": "Datei wird hochgeladen…",
     "uploadProgress": "Datei wird hochgeladen: {{percent}}%",
-    "cancelUpload": "Upload abbrechen"
+    "cancelUpload": "Upload abbrechen",
+    "cancel": "Abbrechen",
+    "deleteConfirm": "Diesen Mediendatensatz löschen? Seine Beobachtungen bleiben erhalten.",
+    "deleteFailed": "Löschen fehlgeschlagen",
+    "deleteFailedBody": "Der Mediendatensatz konnte nicht gelöscht werden.",
+    "retryFailed": "Erneuter Versuch fehlgeschlagen",
+    "retryFailedBody": "Die Medien konnten nicht erneut eingereiht werden.",
+    "openPreview": "Rohe Vorschau öffnen",
+    "previewFailed": "Die Vorschau konnte nicht geöffnet werden.",
+    "uploadFailed": "Hochladen fehlgeschlagen",
+    "connectionLost": "Medien nicht verfügbar",
+    "connectionLostBody": "Der ENGRAM-Kern konnte nicht erreicht werden."
   },
   "memory": {
     "title": "GEDÄCHTNISARCHITEKTUR",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "Feed",
       "chat": "Chat",
-      "inquiry": "Anfrage"
+      "inquiry": "Anfrage",
+      "media": "Medien"
     },
     "personas": {
       "kicker": "ENGRAM // REGISTRIERUNG",
@@ -1021,7 +1033,12 @@
       "downloading": "Wird heruntergeladen… {{percent}}%",
       "pauseDownload": "Download pausieren",
       "resumeDownload": "Download fortsetzen ({{size}} bisher)",
-      "downloadModel": "Modell herunterladen"
+      "downloadModel": "Modell herunterladen",
+      "accountKicker": "ENGRAM // KONTO",
+      "signOut": "Abmelden",
+      "signOutTitle": "Von ENGRAM abmelden?",
+      "signOutBody": "Dein heruntergeladenes privates Modell bleibt auf diesem Gerät. Der Kontoverlauf bleibt getrennt und ist erst nach erneuter Anmeldung wieder verfügbar.",
+      "cancel": "Abbrechen"
     },
     "notFound": {
       "title": "Hoppla!",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "E-MAIL",
+      "passwordLabel": "PASSWORT",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "Zurück zu deinem Signal.",
+        "subtitle": "Melde dich in deinem privaten Persona-Arbeitsbereich an.",
+        "submit": "ENGRAM BETRETEN",
+        "google": "Mit Google fortfahren",
+        "needsVerification": "Für diese Anmeldung ist ein zusätzlicher Bestätigungsschritt erforderlich.",
+        "googleFailed": "Die Anmeldung mit Google konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+        "newHere": "Neu bei ENGRAM?",
+        "createAccount": "Konto erstellen"
+      },
+      "signUp": {
+        "title": "Starte einen privaten Arbeitsbereich.",
+        "subtitle": "Dein lokaler und Online-Verlauf bleibt auf dein Konto beschränkt.",
+        "verifyTitle": "Bestätige dein Signal.",
+        "verifySubtitle": "Gib den Code ein, den wir an deine E-Mail gesendet haben.",
+        "passwordPlaceholder": "Passwort wählen",
+        "codePlaceholder": "Bestätigungscode",
+        "create": "KONTO ERSTELLEN",
+        "verify": "KONTO BESTÄTIGEN",
+        "resend": "Weiteren Code senden",
+        "verificationFailed": "Dieser Bestätigungscode wurde nicht akzeptiert.",
+        "alreadyConnected": "Schon registriert?",
+        "signIn": "Anmelden"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "Simulationen",
       "terminal": "Terminal",
       "chat": "Chat",
+      "voiceChat": "Sprachchat",
+      "voiceProfiles": "Sprachprofile",
       "environment": "Umgebung",
       "inquiry": "Anfrage",
       "media": "Medien",

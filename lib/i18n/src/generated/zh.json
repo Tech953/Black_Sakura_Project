@@ -716,7 +716,18 @@
     "webmVideoOption": "作为视频",
     "uploadingFile": "正在上传文件…",
     "uploadProgress": "正在上传文件：{{percent}}%",
-    "cancelUpload": "取消上传"
+    "cancelUpload": "取消上传",
+    "cancel": "取消",
+    "deleteConfirm": "删除此媒体资产？其观察记录会保留。",
+    "deleteFailed": "删除失败",
+    "deleteFailedBody": "无法删除该媒体资产。",
+    "retryFailed": "重试失败",
+    "retryFailedBody": "无法将该媒体重新加入队列。",
+    "openPreview": "打开原始预览",
+    "previewFailed": "无法打开预览。",
+    "uploadFailed": "上传失败",
+    "connectionLost": "媒体不可用",
+    "connectionLostBody": "无法连接到 ENGRAM 核心。"
   },
   "memory": {
     "title": "记忆架构",
@@ -749,7 +760,8 @@
       "hub": "Hub",
       "feed": "动态",
       "chat": "聊天",
-      "inquiry": "询问"
+      "inquiry": "询问",
+      "media": "媒体"
     },
     "personas": {
       "kicker": "ENGRAM // 注册表",
@@ -1021,7 +1033,12 @@
       "downloading": "正在下载… {{percent}}%",
       "pauseDownload": "暂停下载",
       "resumeDownload": "继续下载（目前已下载 {{size}}）",
-      "downloadModel": "下载模型"
+      "downloadModel": "下载模型",
+      "accountKicker": "ENGRAM // 账户",
+      "signOut": "退出登录",
+      "signOutTitle": "退出 ENGRAM 登录？",
+      "signOutBody": "你下载的私有模型会留在此设备上。账户历史保持隔离，在再次登录前不可用。",
+      "cancel": "取消"
     },
     "notFound": {
       "title": "糟了！",
@@ -1088,6 +1105,35 @@
         "paused": "paused",
         "ended": "ended"
       }
+    },
+    "auth": {
+      "emailLabel": "邮箱",
+      "passwordLabel": "密码",
+      "emailPlaceholder": "you@example.com",
+      "signIn": {
+        "title": "回到你的信号。",
+        "subtitle": "登录你的私有人格工作区。",
+        "submit": "进入 ENGRAM",
+        "google": "使用 Google 继续",
+        "needsVerification": "此次登录需要额外的验证步骤。",
+        "googleFailed": "无法完成 Google 登录。请重试。",
+        "newHere": "初次使用 ENGRAM？",
+        "createAccount": "创建账户"
+      },
+      "signUp": {
+        "title": "开启私人工作区。",
+        "subtitle": "你的本地和在线历史仅与你的账户关联。",
+        "verifyTitle": "验证你的信号。",
+        "verifySubtitle": "输入发送到你邮箱的验证码。",
+        "passwordPlaceholder": "设置密码",
+        "codePlaceholder": "验证码",
+        "create": "创建账户",
+        "verify": "验证账户",
+        "resend": "重新发送验证码",
+        "verificationFailed": "该验证码未被接受。",
+        "alreadyConnected": "已有账户？",
+        "signIn": "登录"
+      }
     }
   },
   "nav": {
@@ -1103,6 +1149,8 @@
       "simulations": "模拟",
       "terminal": "终端",
       "chat": "聊天",
+      "voiceChat": "语音聊天",
+      "voiceProfiles": "语音档案",
       "environment": "环境",
       "inquiry": "询问",
       "media": "媒体",

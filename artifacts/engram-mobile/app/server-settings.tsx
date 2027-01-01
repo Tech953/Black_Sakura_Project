@@ -331,12 +331,12 @@ export default function ServerSettingsScreen() {
 
   const onSignOut = useCallback(() => {
     Alert.alert(
-      "Sign out of ENGRAM?",
-      "Your downloaded private model stays on this device. Account history remains isolated and is unavailable until you sign in again.",
+      t("settings.signOutTitle"),
+      t("settings.signOutBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("settings.cancel"), style: "cancel" },
         {
-          text: "Sign out",
+          text: t("settings.signOut"),
           style: "destructive",
           onPress: () => {
             void signOut();
@@ -344,7 +344,7 @@ export default function ServerSettingsScreen() {
         },
       ],
     );
-  }, [signOut]);
+  }, [signOut, t]);
 
   const applyUrl = async (url: string | null) => {
     await setServerUrlOverride(url);
@@ -934,14 +934,14 @@ export default function ServerSettingsScreen() {
       ) : null}
 
       <Text style={[styles.kicker, rtl && styles.rtlText, { color: colors.primary, marginTop: 36 }]}>
-        ACCOUNT
+        {t("settings.accountKicker")}
       </Text>
       <Pressable
         testID="sign-out"
         onPress={onSignOut}
         style={[styles.button, { borderColor: colors.destructive, marginTop: 12 }]}
       >
-        <Text style={[styles.buttonText, { color: colors.destructive }]}>Sign out</Text>
+        <Text style={[styles.buttonText, { color: colors.destructive }]}>{t("settings.signOut")}</Text>
       </Pressable>
     </ScrollView>
   );

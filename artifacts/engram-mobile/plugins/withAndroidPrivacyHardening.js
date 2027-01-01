@@ -54,16 +54,29 @@ const DATA_EXTRACTION_RULES = `<?xml version="1.0" encoding="utf-8"?>
 module.exports = function withAndroidPrivacyHardening(config) {
   config = withAndroidManifest(config, (cfg) => {
     const manifest = cfg.modResults.manifest;
+    manifest.$ = manifest.$ ?? {};
+    manifest.$["xmlns:tools"] = "http://schemas.android.com/tools";
     for (const key of ["uses-permission", "uses-permission-sdk-23"]) {
-      manifest[key] = (manifest[key] ?? []).filter(
-        (permission) => !REMOVED_PERMISSIONS.has(permission.$?.["android:name"]),
-      );
+      manifest[key] = (manifest[key] ?? []).filter((permission) => {
+        const name = permission.$?.["android:name"];
+        return (
+          !REMOVED_PERMISSIONS.has(name) || permission.$?.["tools:node"] === "remove"
+        );
+      });
     }
 
     const permissions = manifest["uses-permission"] ?? [];
     for (const name of REQUIRED_PERMISSIONS) {
       if (!permissions.some((permission) => permission.$?.["android:name"] === name)) {
         permissions.push({ $: { "android:name": name } });
+      }
+    }
+    for (const name of REMOVED_PERMISSIONS) {
+      const existing = permissions.find(
+        (permission) => permission.$?.["android:name"] === name,
+      );
+      if (!existing) {
+        permissions.push({ $: { "android:name": name, "tools:node": "remove" } });
       }
     }
     manifest["uses-permission"] = permissions;
